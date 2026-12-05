@@ -73,10 +73,16 @@ function toggleFavorite(id) {
 }
 
 function difficultyMeta(key) {
-  return DIFFICULTES.find(d => d.key === key) || { label: key, emoji: "" };
+  return DIFFICULTES.find(d => d.key === key) || { label: key };
 }
 function cuisineMeta(key) {
-  return CUISINES.find(c => c.key === key) || { label: key, emoji: "" };
+  return CUISINES.find(c => c.key === key) || { label: key };
+}
+
+function heartIcon(filled) {
+  return `<svg viewBox="0 0 24 24" fill="${filled ? "currentColor" : "none"}" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M12 20.5s-7.5-4.6-10-9.2C.4 7.8 2.3 4 6 4c2.1 0 3.6 1.1 6 3.5C14.4 5.1 15.9 4 18 4c3.7 0 5.6 3.8 4 7.3-2.5 4.6-10 9.2-10 9.2z"/>
+  </svg>`;
 }
 
 // ------------------------- FILTERING -------------------------
@@ -102,16 +108,16 @@ function renderChips() {
   const cuisineRow = document.getElementById("chips-cuisine");
   const diffRow = document.getElementById("chips-difficulty");
 
-  const cuisineChips = [{ key: "toutes", label: "Toutes", emoji: "🌈" }, ...CUISINES];
+  const cuisineChips = [{ key: "toutes", label: "Toutes" }, ...CUISINES];
   cuisineRow.innerHTML = cuisineChips.map(c => `
     <button class="chip ${state.cuisine === c.key ? "active" : ""}" data-filter="cuisine" data-value="${c.key}">
-      ${c.emoji} ${c.label}
+      ${c.label}
     </button>`).join("");
 
-  const diffChips = [{ key: "toutes", label: "Toutes", emoji: "⭐" }, ...DIFFICULTES];
+  const diffChips = [{ key: "toutes", label: "Toutes" }, ...DIFFICULTES];
   diffRow.innerHTML = diffChips.map(d => `
     <button class="chip ${state.difficulty === d.key ? "active" : ""}" data-filter="difficulty" data-value="${d.key}">
-      ${d.emoji} ${d.label}
+      ${d.label}
     </button>`).join("");
 
   document.getElementById("toggle-pantry-match").classList.toggle("active", state.onlyPantryMatch);
@@ -138,19 +144,20 @@ function recipeCardHTML(recipe) {
   const cuis = cuisineMeta(recipe.cuisine);
   const pct = matchPercent(recipe);
   const showMatch = pantry.length > 0;
+  const fav = isFavorite(recipe.id);
   return `
     <article class="recipe-card" data-id="${recipe.id}">
-      <button class="fav-btn ${isFavorite(recipe.id) ? "is-fav" : ""}" data-fav-id="${recipe.id}" aria-label="Favori">
-        ${isFavorite(recipe.id) ? "💛" : "🤍"}
+      <button class="fav-btn ${fav ? "is-fav" : ""}" data-fav-id="${recipe.id}" aria-label="Favori">
+        ${heartIcon(fav)}
       </button>
-      <div class="recipe-card-emoji">${recipe.emoji}</div>
+      <div class="recipe-card-accent difficulty-${recipe.difficulty}"></div>
       <div class="recipe-card-body">
         <div class="recipe-card-name">${recipe.name}</div>
         <div class="recipe-card-meta">
-          <span class="badge">${cuis.emoji} ${cuis.label}</span>
-          <span class="badge difficulty-${recipe.difficulty}">${diff.emoji} ${diff.label}</span>
-          <span class="badge">⏱️ ${recipe.time} min</span>
-          ${showMatch ? `<span class="badge match-badge">✨ ${pct}%</span>` : ""}
+          <span class="badge">${cuis.label}</span>
+          <span class="badge difficulty-${recipe.difficulty}">${diff.label}</span>
+          <span class="badge">${recipe.time} min</span>
+          ${showMatch ? `<span class="badge match-badge">${pct}%</span>` : ""}
         </div>
       </div>
     </article>`;
@@ -212,16 +219,16 @@ function renderDetail() {
 
   const stepsHTML = recipe.steps.map(s => `<li>${s}</li>`).join("");
 
+  const fav = isFavorite(recipe.id);
   document.getElementById("detail-content").innerHTML = `
     <div class="detail-hero">
-      <button class="detail-fav-btn" id="detail-fav-btn">${isFavorite(recipe.id) ? "💛" : "🤍"}</button>
-      <div class="detail-hero-emoji">${recipe.emoji}</div>
+      <button class="detail-fav-btn ${fav ? "is-fav" : ""}" id="detail-fav-btn">${heartIcon(fav)}</button>
       <h2>${recipe.name}</h2>
       <div class="detail-badges">
-        <span class="badge">${cuis.emoji} ${cuis.label}</span>
-        <span class="badge difficulty-${recipe.difficulty}">${diff.emoji} ${diff.label}</span>
-        <span class="badge">⏱️ ${recipe.time} min</span>
-        <span class="badge">🍽️ ${recipe.servings} pers.</span>
+        <span class="badge">${cuis.label}</span>
+        <span class="badge difficulty-${recipe.difficulty}">${diff.label}</span>
+        <span class="badge">${recipe.time} min</span>
+        <span class="badge">${recipe.servings} pers.</span>
       </div>
     </div>
 
@@ -236,8 +243,8 @@ function renderDetail() {
     </div>
 
     <div class="tip-box">
-      <img src="assets/mascot-wave.svg" alt="" />
-      <p>${recipe.tip}</p>
+      <span class="tip-label">Astuce</span>
+      <p>${recipe.tip.replace(/^Astuce\s*:\s*/i, "")}</p>
     </div>
   `;
 
@@ -258,7 +265,7 @@ function renderPantry() {
       <div class="pantry-items">
         ${cat.items.map(item => `
           <button class="pantry-item-chip ${pantrySet.has(normalize(item)) ? "checked" : ""}" data-item="${item}">
-            ${pantrySet.has(normalize(item)) ? "✓ " : ""}${item}
+            ${item}
           </button>
         `).join("")}
       </div>

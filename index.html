@@ -3,12 +3,12 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-<meta name="theme-color" content="#ffd6e8" />
-<title>Hally's Cooking Book 🐧</title>
-<meta name="description" content="Une appli de cuisine douce et complète pour débuter en cuisine, avec plein de recettes du monde entier." />
-<link rel="icon" href="assets/mascot-wave.svg" type="image/svg+xml" />
+<meta name="theme-color" content="#4484b2" />
+<title>Hally's Cooking Book</title>
+<meta name="description" content="Une appli de cuisine complète pour débuter en cuisine, avec plein de recettes du monde entier." />
+<link rel="icon" href="assets/icon.svg" type="image/svg+xml" />
 <link rel="manifest" href="manifest.json" />
-<link rel="apple-touch-icon" href="assets/mascot-chef.svg" />
+<link rel="apple-touch-icon" href="assets/icon.svg" />
 <meta name="apple-mobile-web-app-capable" content="yes" />
 <meta name="apple-mobile-web-app-status-bar-style" content="default" />
 <meta name="apple-mobile-web-app-title" content="Cooking Book" />
@@ -22,11 +22,8 @@
 
   <!-- ===== HEADER ===== -->
   <header class="topbar">
-    <img src="assets/mascot-chef.svg" alt="Tiplouf le pingouin cuisinier" class="topbar-mascot" />
-    <div class="topbar-text">
-      <h1>Hally's Cooking Book</h1>
-      <p id="topbar-subtitle">Cuisinons ensemble, pas à pas 🐧</p>
-    </div>
+    <h1>Hally's Cooking Book</h1>
+    <p id="topbar-subtitle">Cuisinons ensemble, pas à pas</p>
   </header>
 
   <main id="main">
@@ -40,7 +37,7 @@
 
       <div class="chip-row" id="chip-pantry-toggle-row">
         <button class="chip chip-special" id="toggle-pantry-match" type="button">
-          ✨ Avec mon garde-manger
+          Avec mon garde-manger
         </button>
       </div>
 
@@ -55,8 +52,7 @@
       <div id="recipe-grid" class="recipe-grid"></div>
 
       <div id="home-empty" class="empty-state hidden">
-        <img src="assets/mascot-wave.svg" alt="" class="empty-mascot" />
-        <p>Hmm, Tiplouf ne trouve aucune recette qui correspond... essaie d'autres filtres !</p>
+        <p>Aucune recette ne correspond à ces filtres pour le moment. Essaie d'en changer quelques-uns.</p>
       </div>
 
     </section>
@@ -70,11 +66,8 @@
     <!-- ===== VUE: GARDE-MANGER ===== -->
     <section id="view-pantry" class="view hidden">
       <div class="pantry-header">
-        <img src="assets/mascot-wave.svg" alt="" class="pantry-mascot" />
-        <div>
-          <h2>Mon garde-manger</h2>
-          <p>Coche ce que tu as déjà chez toi, Tiplouf te proposera des recettes adaptées !</p>
-        </div>
+        <h2>Mon garde-manger</h2>
+        <p>Coche ce que tu as déjà chez toi pour recevoir des recettes adaptées.</p>
       </div>
 
       <div class="pantry-custom-add">
@@ -90,11 +83,10 @@
 
     <!-- ===== VUE: FAVORIS ===== -->
     <section id="view-favorites" class="view hidden">
-      <h2 class="favorites-title">Mes recettes favorites 💛</h2>
+      <h2 class="favorites-title">Mes recettes favorites</h2>
       <div id="favorites-grid" class="recipe-grid"></div>
       <div id="favorites-empty" class="empty-state hidden">
-        <img src="assets/mascot-wave.svg" alt="" class="empty-mascot" />
-        <p>Tu n'as pas encore de favori. Appuie sur le petit cœur d'une recette pour la garder sous le coude !</p>
+        <p>Tu n'as pas encore de favori. Appuie sur le cœur d'une recette pour la garder sous le coude.</p>
       </div>
     </section>
 
@@ -102,20 +94,23 @@
 
   <!-- ===== NAV DU BAS (mobile) ===== -->
   <nav class="bottom-nav">
-    <button class="nav-btn active" data-view="home">
-      <span class="nav-icon">🍜</span><span>Recettes</span>
-    </button>
-    <button class="nav-btn" data-view="pantry">
-      <span class="nav-icon">🧺</span><span>Garde-manger</span>
-    </button>
-    <button class="nav-btn" data-view="favorites">
-      <span class="nav-icon">💛</span><span>Favoris</span>
-    </button>
+    <button class="nav-btn active" data-view="home">Recettes</button>
+    <button class="nav-btn" data-view="pantry">Garde-manger</button>
+    <button class="nav-btn" data-view="favorites">Favoris</button>
   </nav>
 
 </div>
 
 <script src="js/data.js"></script>
+<script src="js/recipes/francaise.js"></script>
+<script src="js/recipes/chinoise.js"></script>
+<script src="js/recipes/japonaise.js"></script>
+<script src="js/recipes/coreenne.js"></script>
+<script src="js/recipes/asie_du_sud_est.js"></script>
+<script src="js/recipes/americaine.js"></script>
+<script src="js/recipes/africaine.js"></script>
+<script src="js/recipes/monde.js"></script>
+<script src="js/recipes-index.js"></script>
 <script src="js/app.js"></script>
 </body>
 </html>

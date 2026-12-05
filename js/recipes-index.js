@@ -1,0 +1,11 @@
+// Combine toutes les recettes par cuisine en un seul tableau RECIPES.
+const RECIPES = [].concat(
+  RECIPES_FRANCAISE,
+  RECIPES_CHINOISE,
+  RECIPES_JAPONAISE,
+  RECIPES_COREENNE,
+  RECIPES_ASIE_DU_SUD_EST,
+  RECIPES_AMERICAINE,
+  RECIPES_AFRICAINE,
+  RECIPES_MONDE
+);
