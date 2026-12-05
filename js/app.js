@@ -139,18 +139,26 @@ function renderChips() {
 }
 
 // ------------------------- RENDER: RECIPE CARD -------------------------
+function recipeImage(id) {
+  return (typeof RECIPE_IMAGES !== "undefined" && RECIPE_IMAGES[id]) || null;
+}
+
 function recipeCardHTML(recipe) {
   const diff = difficultyMeta(recipe.difficulty);
   const cuis = cuisineMeta(recipe.cuisine);
   const pct = matchPercent(recipe);
   const showMatch = pantry.length > 0;
   const fav = isFavorite(recipe.id);
+  const img = recipeImage(recipe.id);
+  const visual = img
+    ? `<img class="recipe-card-img" src="${img.src}" alt="${recipe.name}" loading="lazy" />`
+    : `<div class="recipe-card-accent difficulty-${recipe.difficulty}"></div>`;
   return `
     <article class="recipe-card" data-id="${recipe.id}">
       <button class="fav-btn ${fav ? "is-fav" : ""}" data-fav-id="${recipe.id}" aria-label="Favori">
         ${heartIcon(fav)}
       </button>
-      <div class="recipe-card-accent difficulty-${recipe.difficulty}"></div>
+      ${visual}
       <div class="recipe-card-body">
         <div class="recipe-card-name">${recipe.name}</div>
         <div class="recipe-card-meta">
@@ -176,6 +184,46 @@ function attachCardEvents(container) {
       toggleFavorite(btn.dataset.favId);
       renderCurrentView();
     });
+  });
+}
+
+// ------------------------- RENDER: HERO / SPOTLIGHT -------------------------
+function renderHeroStats() {
+  const el = document.getElementById("hero-stats");
+  if (!el) return;
+  el.innerHTML = `
+    <div class="hero-stat"><strong>${RECIPES.length}</strong><span>recettes</span></div>
+    <div class="hero-stat"><strong>${CUISINES.length}</strong><span>cuisines du monde</span></div>
+    <div class="hero-stat"><strong>${DIFFICULTES.length}</strong><span>niveaux de difficulté</span></div>
+  `;
+}
+
+function renderSpotlight() {
+  const row = document.getElementById("spotlight-row");
+  if (!row) return;
+  const picks = CUISINES.map(c => {
+    const candidates = RECIPES.filter(r => r.cuisine === c.key && r.difficulty === "facile");
+    return (candidates[0] || RECIPES.find(r => r.cuisine === c.key));
+  }).filter(Boolean);
+
+  row.innerHTML = picks.map(recipe => {
+    const cuis = cuisineMeta(recipe.cuisine);
+    const img = recipeImage(recipe.id);
+    const visual = img
+      ? `<img class="spotlight-card-img" src="${img.src}" alt="${recipe.name}" loading="lazy" />`
+      : `<div class="spotlight-card-img difficulty-${recipe.difficulty}"></div>`;
+    return `
+      <article class="spotlight-card" data-id="${recipe.id}">
+        ${visual}
+        <div class="spotlight-card-body">
+          <div class="spotlight-card-name">${recipe.name}</div>
+          <div class="spotlight-card-cuisine">${cuis.label}</div>
+        </div>
+      </article>`;
+  }).join("");
+
+  row.querySelectorAll(".spotlight-card").forEach(card => {
+    card.addEventListener("click", () => openDetail(card.dataset.id));
   });
 }
 
@@ -220,8 +268,8 @@ function renderDetail() {
   const stepsHTML = recipe.steps.map(s => `<li>${s}</li>`).join("");
 
   const fav = isFavorite(recipe.id);
-  document.getElementById("detail-content").innerHTML = `
-    <div class="detail-hero">
+  const img = recipeImage(recipe.id);
+  const heroInner = `
       <button class="detail-fav-btn ${fav ? "is-fav" : ""}" id="detail-fav-btn">${heartIcon(fav)}</button>
       <h2>${recipe.name}</h2>
       <div class="detail-badges">
@@ -229,8 +277,18 @@ function renderDetail() {
         <span class="badge difficulty-${recipe.difficulty}">${diff.label}</span>
         <span class="badge">${recipe.time} min</span>
         <span class="badge">${recipe.servings} pers.</span>
-      </div>
-    </div>
+      </div>`;
+
+  const heroHTML = img
+    ? `<div class="detail-hero has-img">
+         <img class="detail-hero-img" src="${img.src}" alt="${recipe.name}" />
+         <div class="detail-hero-inner">${heroInner}</div>
+       </div>
+       ${img.credit ? `<p class="image-credit">${img.credit}</p>` : ""}`
+    : `<div class="detail-hero">${heroInner}</div>`;
+
+  document.getElementById("detail-content").innerHTML = `
+    ${heroHTML}
 
     <div class="detail-section">
       <h3>Ingrédients</h3>
@@ -327,6 +385,8 @@ function renderCurrentView() {
 
 // ------------------------- INIT / EVENTS -------------------------
 function init() {
+  renderHeroStats();
+  renderSpotlight();
   renderChips();
   renderHome();
 
